@@ -72,9 +72,12 @@ public class SnapRangeProofBoundaryTests
         Source source = new();
 
         // The keys B and C, at and after the origin, are left out together with the extension's child.
-        (AddRangeResult result, _, _, _, _) = SnapProviderHelper.AddAccountRange(
+        (AddRangeResult result, _, ArrayPoolList<PathWithAccount>? accountsWithStorage,
+            ArrayPoolList<ValueHash256>? codeHashes, _) = SnapProviderHelper.AddAccountRange(
             factory.Factory, 0, source.StateRoot, KeyB, ValueKeccak.MaxValue,
             [source.AccountEntry(KeyD)], Proofs(WithoutExtensionChild(source.AccountProof(KeyB))));
+        accountsWithStorage?.Dispose();
+        codeHashes?.Dispose();
 
         Assert.That(result, Is.EqualTo(AddRangeResult.InvalidProof));
     }
@@ -91,8 +94,11 @@ public class SnapRangeProofBoundaryTests
         {
             Assert.That(accounts.Select(static a => a.Path), Is.EqualTo(new[] { KeyB, KeyC, KeyD }), "guards the premise");
 
-            (AddRangeResult result, _, _, _, _) = SnapProviderHelper.AddAccountRange(
+            (AddRangeResult result, _, ArrayPoolList<PathWithAccount>? accountsWithStorage,
+                ArrayPoolList<ValueHash256>? codeHashes, _) = SnapProviderHelper.AddAccountRange(
                 factory.Factory, 0, source.StateRoot, KeyB, ValueKeccak.MaxValue, accounts, proofs);
+            accountsWithStorage?.Dispose();
+            codeHashes?.Dispose();
 
             Assert.That(result, Is.EqualTo(AddRangeResult.OK));
         }
@@ -117,8 +123,11 @@ public class SnapRangeProofBoundaryTests
                 Assert.That(ContainsExtensionChild(proofs), Is.False, "guards the premise");
             }
 
-            (AddRangeResult result, _, _, _, _) = SnapProviderHelper.AddAccountRange(
+            (AddRangeResult result, _, ArrayPoolList<PathWithAccount>? accountsWithStorage,
+                ArrayPoolList<ValueHash256>? codeHashes, _) = SnapProviderHelper.AddAccountRange(
                 factory.Factory, 0, source.StateRoot, origin, ValueKeccak.MaxValue, accounts, proofs);
+            accountsWithStorage?.Dispose();
+            codeHashes?.Dispose();
 
             Assert.That(result, Is.EqualTo(AddRangeResult.OK));
         }
@@ -130,10 +139,13 @@ public class SnapRangeProofBoundaryTests
         Source source = new();
         using FactoryScope scope = new();
 
-        (AddRangeResult result, _, _, _, _) = SnapProviderHelper.AddAccountRange(
+        (AddRangeResult result, _, ArrayPoolList<PathWithAccount>? accountsWithStorage,
+            ArrayPoolList<ValueHash256>? codeHashes, _) = SnapProviderHelper.AddAccountRange(
             scope.Factory, 0, source.StateRoot, ValueKeccak.Zero, ValueKeccak.MaxValue,
             [source.AccountEntry(KeyA), source.AccountEntry(KeyB)],
             Proofs([.. source.AccountProof(ValueKeccak.Zero), .. WithoutExtensionChild(source.AccountProof(KeyB))]));
+        accountsWithStorage?.Dispose();
+        codeHashes?.Dispose();
 
         Assert.That(result, Is.EqualTo(AddRangeResult.InvalidProof));
     }
@@ -303,9 +315,12 @@ public class SnapRangeProofBoundaryTests
         Source source = new();
         using FactoryScope scope = new();
 
-        (AddRangeResult result, _, _, _, _) = SnapProviderHelper.AddAccountRange(
+        (AddRangeResult result, _, ArrayPoolList<PathWithAccount>? accountsWithStorage,
+            ArrayPoolList<ValueHash256>? codeHashes, _) = SnapProviderHelper.AddAccountRange(
             scope.Factory, 0, source.StateRoot, ValueKeccak.Zero, ValueKeccak.MaxValue,
             [MadeUpAccountBeforeD()], Proofs(source.AccountProof(KeyBeforeD)));
+        accountsWithStorage?.Dispose();
+        codeHashes?.Dispose();
 
         Assert.That(result, Is.EqualTo(AddRangeResult.InvalidProof));
     }
@@ -331,9 +346,12 @@ public class SnapRangeProofBoundaryTests
         accounts.Sort(static (x, y) => x.Path.CompareTo(y.Path));
         Assert.That(accounts, Has.Count.GreaterThanOrEqualTo(PatriciaTree.MinEntriesToParallelizeThreshold), "guards the premise");
 
-        (AddRangeResult result, _, _, _, _) = SnapProviderHelper.AddAccountRange(
+        (AddRangeResult result, _, ArrayPoolList<PathWithAccount>? accountsWithStorage,
+            ArrayPoolList<ValueHash256>? codeHashes, _) = SnapProviderHelper.AddAccountRange(
             scope.Factory, 0, source.StateRoot, ValueKeccak.Zero, ValueKeccak.MaxValue,
             accounts, Proofs(source.AccountProof(KeyBeforeD)));
+        accountsWithStorage?.Dispose();
+        codeHashes?.Dispose();
 
         Assert.That(result, Is.EqualTo(AddRangeResult.InvalidProof));
     }
@@ -618,8 +636,11 @@ public class SnapRangeProofBoundaryTests
         using (accounts)
         using (proofs)
         {
-            (AddRangeResult result, _, _, _, _) = SnapProviderHelper.AddAccountRange(
+            (AddRangeResult result, _, ArrayPoolList<PathWithAccount>? accountsWithStorage,
+                ArrayPoolList<ValueHash256>? codeHashes, _) = SnapProviderHelper.AddAccountRange(
                 scope.Factory, 0, source.StateRoot, origin, limit, accounts, proofs, inside);
+            accountsWithStorage?.Dispose();
+            codeHashes?.Dispose();
             AssertOk(result, "bounded range");
         }
 
@@ -773,7 +794,12 @@ public class SnapRangeProofBoundaryTests
             using (accounts)
             using (proofs)
             {
-                return SnapProviderHelper.AddAccountRange(factory, 0, _stateRoot, origin, ValueKeccak.MaxValue, accounts, proofs).result;
+                (AddRangeResult result, _, ArrayPoolList<PathWithAccount>? accountsWithStorage,
+                    ArrayPoolList<ValueHash256>? codeHashes, _) = SnapProviderHelper.AddAccountRange(
+                    factory, 0, _stateRoot, origin, ValueKeccak.MaxValue, accounts, proofs);
+                accountsWithStorage?.Dispose();
+                codeHashes?.Dispose();
+                return result;
             }
         }
     }
@@ -868,7 +894,12 @@ public class SnapRangeProofBoundaryTests
                 ranges.Add(factory =>
                 {
                     using IByteArrayList rangeProofs = Proofs(proof);
-                    return (SnapProviderHelper.AddAccountRange(factory, 0, stateRoot, start, ValueKeccak.MaxValue, entries, rangeProofs).result, false);
+                    (AddRangeResult result, _, ArrayPoolList<PathWithAccount>? accountsWithStorage,
+                        ArrayPoolList<ValueHash256>? codeHashes, _) = SnapProviderHelper.AddAccountRange(
+                        factory, 0, stateRoot, start, ValueKeccak.MaxValue, entries, rangeProofs);
+                    accountsWithStorage?.Dispose();
+                    codeHashes?.Dispose();
+                    return (result, false);
                 });
             }
 

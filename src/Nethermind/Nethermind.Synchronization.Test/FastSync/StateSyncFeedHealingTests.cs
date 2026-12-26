@@ -414,6 +414,11 @@ public class StateSyncFeedHealingTests : StateSyncFeedTestsBase
         remoteStateTree.Accept(accountProofCollector, remoteStateTree.RootHash);
         byte[][] lastProof = accountProofCollector.BuildResult().Proof;
 
-        _ = SnapProviderHelper.AddAccountRange(snapTrieFactory, blockNumber, rootHash, startingHash, limitHash, accounts, new ByteArrayListAdapter(new ArrayPoolList<byte[]>(firstProof.Length + lastProof.Length, firstProof.Concat(lastProof))));
+        (AddRangeResult _, _, ArrayPoolList<PathWithAccount>? accountsWithStorage,
+            ArrayPoolList<ValueHash256>? codeHashes, _) = SnapProviderHelper.AddAccountRange(
+            snapTrieFactory, blockNumber, rootHash, startingHash, limitHash, accounts,
+            new ByteArrayListAdapter(new ArrayPoolList<byte[]>(firstProof.Length + lastProof.Length, firstProof.Concat(lastProof))));
+        accountsWithStorage?.Dispose();
+        codeHashes?.Dispose();
     }
 }

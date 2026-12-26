@@ -178,16 +178,16 @@ namespace Nethermind.Synchronization.Test
 
         private SyncProgressResolver CreateProgressResolver(bool isReceiptFinished, SyncConfig syncConfig)
         {
-            ISyncFeed<ReceiptsSyncBatch?> receiptFeed = Substitute.For<ISyncFeed<ReceiptsSyncBatch?>>();
+            IBarrierSyncFeed<ReceiptsSyncBatch> receiptFeed = Substitute.For<IBarrierSyncFeed<ReceiptsSyncBatch>>();
             receiptFeed.IsFinished.Returns(isReceiptFinished);
 
             return new SyncProgressResolver(
                 _blockTree,
                 Substitute.For<IFullStateFinder>(),
                 syncConfig,
-                Substitute.For<ISyncFeed<BodiesSyncBatch?>>(),
+                Substitute.For<IBarrierSyncFeed<BodiesSyncBatch>>(),
                 receiptFeed,
-                Substitute.For<ISyncFeed<BlockAccessListsSyncBatch?>>()
+                Substitute.For<IBarrierSyncFeed<BlockAccessListsSyncBatch>>()
             );
         }
     }

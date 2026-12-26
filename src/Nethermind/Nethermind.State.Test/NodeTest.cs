@@ -21,7 +21,7 @@ namespace Nethermind.Store.Test
             node.SetChild(0, new TrieNode(NodeType.Leaf, TestItem.KeccakA));
             node.SetChild(1, new TrieNode(NodeType.Leaf, TestItem.KeccakB));
             (ITrieNodeResolver tree, byte[] originalRlp) = BuildATreeFromNode(node);
-            TrieNode decoded = new(NodeType.Unknown, node.Keccak);
+            TrieNode decoded = new(NodeType.Unknown, node.Keccak!);
             decoded.ResolveNode(tree, TreePath.Empty);
             return (tree, decoded, originalRlp);
         }
@@ -29,7 +29,7 @@ namespace Nethermind.Store.Test
         private static byte[] Encode(ITrieNodeResolver tree, TrieNode node)
         {
             TreePath emptyPath = TreePath.Empty;
-            return node.RlpEncode(tree, ref emptyPath).ToArray();
+            return node.RlpEncode(tree, ref emptyPath).ToArray()!;
         }
 
         // A fresh node built with the same children is the encoding oracle for the
@@ -43,7 +43,7 @@ namespace Nethermind.Store.Test
             }
 
             TreePath emptyPath = TreePath.Empty;
-            return node.RlpEncode(null, ref emptyPath).ToArray();
+            return node.RlpEncode(null!, ref emptyPath).ToArray()!;
         }
 
         private static void AssertEncodesLikeFreshBranch(
@@ -119,7 +119,7 @@ namespace Nethermind.Store.Test
             TrieNode node = new(NodeType.Branch);
             node.SetChild(0, new TrieNode(NodeType.Leaf, TestItem.KeccakA));
             (ITrieNodeResolver tree, byte[] originalRlp) = BuildATreeFromNode(node);
-            TrieNode decoded = new(NodeType.Unknown, node.Keccak);
+            TrieNode decoded = new(NodeType.Unknown, node.Keccak!);
             decoded.ResolveNode(tree, TreePath.Empty);
 
             Assert.That(Encode(tree, decoded), Is.EqualTo(originalRlp),
@@ -129,10 +129,10 @@ namespace Nethermind.Store.Test
         private static (ITrieNodeResolver tree, byte[] originalRlp) BuildATreeFromNode(TrieNode node)
         {
             TreePath emptyPath = TreePath.Empty;
-            CappedArray<byte> rlp = node.RlpEncode(null, ref emptyPath);
-            node.ResolveKey(null, ref emptyPath);
+            CappedArray<byte> rlp = node.RlpEncode(null!, ref emptyPath);
+            node.ResolveKey(null!, ref emptyPath);
 
-            byte[] rlpBytes = rlp.ToArray();
+            byte[] rlpBytes = rlp.ToArray()!;
             MemDb memDb = new();
             TestNodeStorage nodeStorage = new(memDb);
             nodeStorage.Set(null, TreePath.Empty, node.Keccak, rlpBytes);

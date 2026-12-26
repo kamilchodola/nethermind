@@ -39,8 +39,8 @@ namespace Nethermind.Trie.Test
             Assert.Throws<TrieException>(() => tree.Get(UInt256.One, out _));
         }
 
-        private ILogger _logger;
-        private ILogManager _logManager;
+        private ILogger _logger = null!;
+        private ILogManager _logManager = null!;
         private Random _random = new();
 
         [SetUp]

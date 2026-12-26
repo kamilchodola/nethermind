@@ -185,8 +185,12 @@ public partial class SnapProviderTests
             {
                 using (Assert.EnterMultipleScope())
                 {
-                    Assert.That(SnapProviderHelper.AddAccountRange(factory, 1, state.RootHash, ValueKeccak.Zero,
-                        ValueKeccak.MaxValue, accounts).result, Is.EqualTo(AddRangeResult.OK));
+                    (AddRangeResult directResult, _, ArrayPoolList<PathWithAccount>? accountsWithStorage,
+                        ArrayPoolList<ValueHash256>? codeHashes, _) = SnapProviderHelper.AddAccountRange(
+                        factory, 1, state.RootHash, ValueKeccak.Zero, ValueKeccak.MaxValue, accounts);
+                    accountsWithStorage?.Dispose();
+                    codeHashes?.Dispose();
+                    Assert.That(directResult, Is.EqualTo(AddRangeResult.OK));
                     Assert.That(provider.AddAccountRange(1, state.RootHash, ValueKeccak.Zero, accounts), Is.EqualTo(AddRangeResult.OK));
                 }
             }
@@ -195,8 +199,11 @@ public partial class SnapProviderTests
             for (int i = 0; i < 5; i++)
             {
                 long before = GC.GetAllocatedBytesForCurrentThread();
-                AddRangeResult direct = SnapProviderHelper.AddAccountRange(factory, 1, state.RootHash, ValueKeccak.Zero,
-                    ValueKeccak.MaxValue, accounts).result;
+                (AddRangeResult direct, _, ArrayPoolList<PathWithAccount>? accountsWithStorage,
+                    ArrayPoolList<ValueHash256>? codeHashes, _) = SnapProviderHelper.AddAccountRange(
+                    factory, 1, state.RootHash, ValueKeccak.Zero, ValueKeccak.MaxValue, accounts);
+                accountsWithStorage?.Dispose();
+                codeHashes?.Dispose();
                 long verificationSample = GC.GetAllocatedBytesForCurrentThread() - before;
                 verificationBytes = Math.Min(verificationBytes, verificationSample);
                 before = GC.GetAllocatedBytesForCurrentThread();
@@ -1708,14 +1715,18 @@ public partial class SnapProviderTests
 
         using IContainer container = CreateContainer();
         ISnapTrieFactory factory = container.Resolve<ISnapTrieFactory>();
-        Assert.That(SnapProviderHelper.AddAccountRange(
+        (AddRangeResult result, _, ArrayPoolList<PathWithAccount>? accountsWithStorage,
+            ArrayPoolList<ValueHash256>? codeHashes, _) = SnapProviderHelper.AddAccountRange(
                 factory,
                 0,
                 new ValueHash256(asReq.Root),
                 new ValueHash256(asReq.StartingHash),
                 new ValueHash256(asReq.LimitHash),
                 pathWithAccounts,
-                new ByteArrayListAdapter(proofs.ToPooledList())).result, Is.EqualTo(AddRangeResult.OK));
+                new ByteArrayListAdapter(proofs.ToPooledList()));
+        accountsWithStorage?.Dispose();
+        codeHashes?.Dispose();
+        Assert.That(result, Is.EqualTo(AddRangeResult.OK));
     }
 
     private record BadReq(

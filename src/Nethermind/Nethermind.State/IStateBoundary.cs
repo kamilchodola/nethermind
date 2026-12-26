@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Demerzel Solutions Limited
 // SPDX-License-Identifier: LGPL-3.0-only
 
+using Nethermind.Core.Crypto;
+
 namespace Nethermind.State;
 
 /// <summary>
@@ -21,6 +23,11 @@ public interface IStateBoundary
     /// syncing). The ceiling counterpart to the <see cref="OldestStateBlock"/> floor.
     /// </summary>
     ulong? BestPersistedState { get; }
+
+    /// <summary>
+    /// State root of <see cref="BestPersistedState"/>; null when the backend does not record it.
+    /// </summary>
+    ValueHash256? BestPersistedStateRoot => null;
 }
 /// <summary>Empty boundary for construction sites with no state backend (e.g. simulated block trees).</summary>
 public sealed class NullStateBoundary : IStateBoundary

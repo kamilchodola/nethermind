@@ -189,7 +189,7 @@ public class ReadOnlyTxProcessingScopeTests
     private static IWorldStateScopeProvider CreateBackend(IWorldStateScopeProvider.IScope parent)
     {
         IWorldStateScopeProvider backend = Substitute.For<IWorldStateScopeProvider, IDisposable>();
-        backend.TryBeginScopeAtTarget(Arg.Any<BlockHeader>(), Arg.Any<LocalMetrics>(), out Arg.Any<IWorldStateScopeProvider.IScope>())
+        backend.TryBeginScopeAtTarget(Arg.Any<BlockHeader>(), Arg.Any<LocalMetrics>(), out Arg.Any<IWorldStateScopeProvider.IScope?>())
             .Returns(call => { call[2] = parent; return true; });
         return backend;
     }
@@ -305,7 +305,7 @@ public class ReadOnlyTxProcessingScopeTests
         using CompositeDisposable resources = [];
         using IWorldStateScopeProvider.IScope parent = OpenScope();
         using IWorldStateScopeProvider.IScope retained = OpenScope();
-        PayloadStateChanges previous = null;
+        PayloadStateChanges? previous = null;
         int[][] orders = [[0, 1, 2, 3], [0, 2, 1, 4], [0, 2], [0, 2, 4]];
         for (int phase = 0; phase < orders.Length; phase++)
         {
@@ -570,7 +570,7 @@ public class ReadOnlyTxProcessingScopeTests
             if (!firstBuild) changes.Apply(target, target, null);
         }
 
-        InvalidOperationException thrown = Assert.Throws<InvalidOperationException>(FinalizeCandidate);
+        InvalidOperationException thrown = Assert.Throws<InvalidOperationException>(FinalizeCandidate)!;
         using (Assert.EnterMultipleScope())
         {
             Assert.That(thrown, Is.SameAs(failure));
@@ -619,7 +619,7 @@ public class ReadOnlyTxProcessingScopeTests
             BlockToProduce block = new(Build.A.BlockHeader.WithParent(headers.Parent).TestObject) { PayloadRound = new(round) };
             for (int phase = 0; phase < 2; phase++)
             {
-                Hash256 firstRoot = null;
+                Hash256? firstRoot = null;
                 for (int pass = 0; pass < 2; pass++)
                 {
                     // Reverse the starting order in successive two-trial blocks to counterbalance drift.

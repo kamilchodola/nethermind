@@ -649,8 +649,12 @@ internal sealed class ExecutionPeerTransport : IExecutionStateSource, IAsyncDisp
         if (response.PathAndAccounts.Count != 0)
         {
             MemorySnapTrieFactory factory = new(nodes, logs);
-            if (SnapProviderHelper.AddAccountRange(factory, 0, stateRoot, path, path.IncrementPath(),
-                    response.PathAndAccounts, response.Proofs).result != AddRangeResult.OK)
+            (AddRangeResult result, _, ArrayPoolList<PathWithAccount>? accountsWithStorage, ArrayPoolList<ValueHash256>? codeHashes, _) =
+                SnapProviderHelper.AddAccountRange(factory, 0, stateRoot, path, path.IncrementPath(),
+                    response.PathAndAccounts, response.Proofs);
+            accountsWithStorage?.Dispose();
+            codeHashes?.Dispose();
+            if (result != AddRangeResult.OK)
                 throw new InvalidDataException("Could not reconstruct the verified account path.");
         }
         byte[][] witness = CollectProof(nodes, stateRoot, path, response.Proofs);

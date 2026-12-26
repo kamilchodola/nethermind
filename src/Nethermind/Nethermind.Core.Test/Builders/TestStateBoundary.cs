@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Demerzel Solutions Limited
 // SPDX-License-Identifier: LGPL-3.0-only
 
+using Nethermind.Core.Crypto;
 using Nethermind.State;
 
 namespace Nethermind.Core.Test.Builders;
@@ -14,4 +15,5 @@ public class TestStateBoundary : IStateBoundary
 {
     public ulong? OldestStateBlock { get; set; }
     public ulong? BestPersistedState { get; set; }
+    public ValueHash256? BestPersistedStateRoot { get; set; }
 }

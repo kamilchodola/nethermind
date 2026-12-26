@@ -17,7 +17,7 @@ namespace Ethereum.Trie.Test
 {
     public class TrieTests
     {
-        private MemoryNodeStorage _db;
+        private MemoryNodeStorage _db = null!;
         private readonly ILogger _logger = new TestLogManager().GetClassLogger<TrieTests>();
 
         [SetUp]
@@ -163,14 +163,14 @@ namespace Ethereum.Trie.Test
 
         public class TrieTestJson
         {
-            public Dictionary<string, string> In { get; set; }
-            public string Root { get; set; }
+            public Dictionary<string, string> In { get; set; } = null!;
+            public string Root { get; set; } = null!;
         }
 
         public class TrieTestArraysJson
         {
-            public string[][] In { get; set; }
-            public string Root { get; set; }
+            public string[][] In { get; set; } = null!;
+            public string Root { get; set; } = null!;
         }
 
         public class TrieTest(string name, IReadOnlyCollection<KeyValuePair<string, string>> input, string expectedRoot)

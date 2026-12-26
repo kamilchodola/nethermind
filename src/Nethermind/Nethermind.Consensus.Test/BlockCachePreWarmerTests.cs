@@ -40,6 +40,7 @@ using Nethermind.Evm.TransactionProcessing;
 using Nethermind.Int256;
 using Nethermind.Logging;
 using Nethermind.Specs.Forks;
+using Nethermind.Specs.Test;
 using Nethermind.State;
 using NUnit.Framework;
 using NSubstitute;
@@ -63,9 +64,9 @@ public class BlockCachePreWarmerTests
     private static Address PackedLoopCopy(int i) => new($"0x00000000000000000000000000000000000021{i:x2}");
     private static UInt256 PackedLoopValue(int slot) => (UInt256.One << 72) | (UInt256)(ulong)(slot + 1);
 
-    private IContainer _container;
-    private ILifetimeScope _processingScope;
-    private Nethermind.Core.Crypto.Hash256 _genesisStateRoot;
+    private IContainer _container = null!;
+    private ILifetimeScope _processingScope = null!;
+    private Nethermind.Core.Crypto.Hash256 _genesisStateRoot = null!;
     private readonly KnownParents _parents = new();
 
     [SetUp]
@@ -263,7 +264,7 @@ public class BlockCachePreWarmerTests
             .TestObject;
 
         block.InclusionListTransactions = [Build.A.Transaction.WithGasLimit(21_000).SignedAndResolved(TestItem.PrivateKeyC).TestObject];
-        await RunPreWarmCaches(preWarmer, block, BuildParentHeader(), inclusionListsEnabled ? Bogota.Instance : Amsterdam.Instance);
+        await RunPreWarmCaches(preWarmer, block, BuildParentHeader(), inclusionListsEnabled ? TestReleaseSpecs.FocilBogota : Amsterdam.Instance);
 
         using (Assert.EnterMultipleScope())
         {

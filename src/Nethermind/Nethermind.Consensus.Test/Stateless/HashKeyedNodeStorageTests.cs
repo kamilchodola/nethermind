@@ -111,7 +111,7 @@ public class HashKeyedNodeStorageTests
     {
         HashKeyedNodeStorage storage = Storage();
 
-        byte[] data = remove ? null : [0xff];
+        byte[]? data = remove ? null : [0xff];
 
         storage.Set(null, TreePath.Empty, Keccak.EmptyTreeHash.ValueHash256, data);
 
@@ -266,7 +266,7 @@ public class HashKeyedNodeStorageTests
         }
     }
 
-    private static void Write(HashKeyedNodeStorage storage, bool throughBatch, in ValueHash256 hash, byte[] data)
+    private static void Write(HashKeyedNodeStorage storage, bool throughBatch, in ValueHash256 hash, byte[]? data)
     {
         if (throughBatch)
         {
