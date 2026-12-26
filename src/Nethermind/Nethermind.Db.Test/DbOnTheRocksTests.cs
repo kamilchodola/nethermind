@@ -1548,7 +1548,7 @@ namespace Nethermind.Db.Test
         public void Corrupt_marker_on_a_db_with_blob_files_refuses_repair_and_keeps_the_values()
         {
             DbConfig config = new() { AdditionalRocksDbOptions = "enable_blob_files=true;min_blob_size=256;blob_compression_type=kNoCompression;" };
-            RocksDbConfigFactory configFactory = new(config, new PruningConfig(), new TestHardwareInfo(1.GiB), LimboLogs.Instance, validateConfig: false);
+            RocksDbConfigFactory configFactory = new(config, new TestHardwareInfo(1.GiB), LimboLogs.Instance, validateConfig: false);
             DbSettings settings = GetRocksDbSettings(DbPath, "Blocks");
             byte[] key = [1, 2, 3];
             byte[] value = new byte[4096];
@@ -1567,7 +1567,7 @@ namespace Nethermind.Db.Test
             // A synced node opens the blocks DB with blob writes off (they are on only during bodies sync), so the
             // refusal has to follow the files on disk rather than the options of this start.
             DbConfig restartConfig = new();
-            RocksDbConfigFactory restartConfigFactory = new(restartConfig, new PruningConfig(), new TestHardwareInfo(1.GiB), LimboLogs.Instance, validateConfig: false);
+            RocksDbConfigFactory restartConfigFactory = new(restartConfig, new TestHardwareInfo(1.GiB), LimboLogs.Instance, validateConfig: false);
             bool didShutDown = false;
             TestRocksDbFactory factory = new(restartConfigFactory, restartConfig, LimboLogs.Instance, DbPath, new RealFileSystem())
             {
@@ -1593,7 +1593,7 @@ namespace Nethermind.Db.Test
         public void Corrupt_marker_on_a_db_without_blob_files_repairs_and_keeps_the_values()
         {
             DbConfig config = new();
-            RocksDbConfigFactory configFactory = new(config, new PruningConfig(), new TestHardwareInfo(1.GiB), LimboLogs.Instance, validateConfig: false);
+            RocksDbConfigFactory configFactory = new(config, new TestHardwareInfo(1.GiB), LimboLogs.Instance, validateConfig: false);
             DbSettings settings = GetRocksDbSettings(DbPath, "Blocks");
             byte[] key = [1, 2, 3];
             byte[] value = new byte[4096];
