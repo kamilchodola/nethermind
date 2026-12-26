@@ -4,7 +4,6 @@
 using Nethermind.Core;
 using Nethermind.Core.Crypto;
 using Nethermind.Core.Test;
-using Nethermind.Core.Test.Builders;
 using Nethermind.Db;
 using Nethermind.Int256;
 using Nethermind.Logging;
@@ -54,7 +53,7 @@ namespace Nethermind.Store.Test
             TestNodeStorage nodeStorage = new(stateDb);
             TestRawTrieStore trieStore = new(nodeStorage);
             WorldState stateProvider = new(new TrieStoreScopeProvider(trieStore, codeDb, UnavailableStateHeaderProvider.Instance, LimboLogs.Instance), LimboLogs.Instance);
-            BlockHeader baseBlock;
+            Hash256 stateRoot;
 
             using (IDisposable _ = stateProvider.BeginScope(IWorldState.PreGenesis))
             {
@@ -74,7 +73,7 @@ namespace Nethermind.Store.Test
 
                 stateProvider.CommitTree(0);
                 stateProvider.CommitTree(1);
-                baseBlock = Build.A.BlockHeader.WithNumber(1).WithStateRoot(stateProvider.StateRoot).TestObject;
+                stateRoot = stateProvider.StateRoot;
             }
 
             codeDb.Delete(Keccak.Compute(new byte[] { 1, 2, 3, 4 })); // missing code
@@ -91,7 +90,7 @@ namespace Nethermind.Store.Test
                 MaxDegreeOfParallelism = parallel ? 0 : 1
             };
 
-            new PatriciaTree(trieStore, LimboLogs.Instance).Accept(new NodeRecordVisitorAdapter<TrieStatsCollector.Context>(statsCollector), baseBlock.StateRoot, visitingOptions);
+            new PatriciaTree(trieStore, LimboLogs.Instance).Accept(new NodeRecordVisitorAdapter<TrieStatsCollector.Context>(statsCollector), stateRoot, visitingOptions);
             TrieStats stats = statsCollector.Stats;
 
             using (Assert.EnterMultipleScope())
