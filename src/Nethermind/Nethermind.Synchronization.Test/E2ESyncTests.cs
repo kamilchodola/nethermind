@@ -111,9 +111,10 @@ public class E2ESyncTests(bool isPostMerge, bool beforeAmsterdam)
     private const ulong PartialBalSyncHeadPivotDistance = 500;
     private const int BalSyncBuildProgressInterval = 1_000;
     private const int BalSyncVerificationProgressInterval = 3_000;
-    private static readonly DateTime PostMergeStartTime = new(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-    private static readonly ulong PostMergeStartTimestamp = (ulong)PostMergeStartTime.Subtract(DateTime.UnixEpoch).TotalSeconds;
+    private static readonly DateTime DefaultPostMergeStartTime = new(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc);
     private static readonly DateTime PreAmsterdamStartTime = new(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    private DateTime FixturePostMergeStartTime => beforeAmsterdam ? PreAmsterdamStartTime : DefaultPostMergeStartTime;
 
     private static int _nextPortNumber = 30_000;
     private IContainer _server = null!;
@@ -309,7 +310,7 @@ public class E2ESyncTests(bool isPostMerge, bool beforeAmsterdam)
         if (isPostMerge)
         {
             // Activate configured mainnet future EIP
-            ManualTimestamper timestamper = new(beforeAmsterdam ? PreAmsterdamStartTime : PostMergeStartTime);
+            ManualTimestamper timestamper = new(FixturePostMergeStartTime);
             builder
                 .AddModule(new TestMergeModule())
                 .AddSingleton<ManualTimestamper>(timestamper) // Used by test code
@@ -352,11 +353,12 @@ public class E2ESyncTests(bool isPostMerge, bool beforeAmsterdam)
         spec.Genesis.Header.BlockAccessListHash = Keccak.OfAnEmptySequenceRlp;
     }
 
-    private static void EnableBlockAccessListsAtBlock(ChainSpec spec, ulong activationBlockNumber)
+    private void EnableBlockAccessListsAtBlock(ChainSpec spec, ulong activationBlockNumber)
     {
         ArgumentNullException.ThrowIfNull(spec);
         MoveBlockTransitionsToGenesis(spec);
-        spec.Parameters.Eip7928TransitionTimestamp = PostMergeStartTimestamp + activationBlockNumber;
+        spec.Parameters.Eip7928TransitionTimestamp =
+            (ulong)FixturePostMergeStartTime.Subtract(DateTime.UnixEpoch).TotalSeconds + activationBlockNumber;
         spec.Genesis!.Header.BlockAccessListHash = null;
     }
 
