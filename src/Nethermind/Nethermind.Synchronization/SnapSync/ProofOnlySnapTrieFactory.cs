@@ -31,7 +31,7 @@ internal sealed class ProofOnlySnapTrieFactory(ILogManager logManager) : ISnapTr
         public Hash256 RootHash => _tree.RootHash;
 
         public void SetRootFromProof(IByteArrayList proofs, IReadOnlyList<SnapProofNode> nodes) =>
-            PatriciaSnapProof.SetRoot(_tree, proofs, nodes);
+            PatriciaSnapProof.SetRoot(_tree, proofs, nodes).Dispose();
 
         public bool IsPersisted(in TreePath path, in ValueHash256 keccak) => false;
 

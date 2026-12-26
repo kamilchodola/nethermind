@@ -32,11 +32,14 @@ public sealed class MemorySnapTrieFactory(MemoryNodeStorage nodes, ILogManager l
     private sealed class MemorySnapTree<TEntry>(PatriciaTree tree, MemorySnapUpperBoundAdapter adapter, MemoryNodeStorage nodes, Hash256? address, bool skipRoot) : ISnapTree<TEntry>
         where TEntry : ISnapEntry
     {
-        private List<(TrieNode, TreePath)>? _proofNodes;
+        private ArrayPoolList<(TrieNode, TreePath)>? _proofNodes;
         public Hash256 RootHash => tree.RootHash;
 
-        public void SetRootFromProof(IByteArrayList proofs, IReadOnlyList<SnapProofNode> proofNodes) =>
+        public void SetRootFromProof(IByteArrayList proofs, IReadOnlyList<SnapProofNode> proofNodes)
+        {
+            _proofNodes?.Dispose();
             _proofNodes = PatriciaSnapProof.SetRoot(tree, proofs, proofNodes);
+        }
 
         public bool IsPersisted(in TreePath path, in ValueHash256 keccak) => nodes.KeyExists(address, path, keccak);
 
@@ -52,6 +55,6 @@ public sealed class MemorySnapTrieFactory(MemoryNodeStorage nodes, ILogManager l
             return _proofNodes is { Count: > 0 } ? _proofNodes[0].Item1.IsPersisted : lowerBound == ValueKeccak.Zero && upperBound == ValueKeccak.MaxValue;
         }
 
-        public void Dispose() { }
+        public void Dispose() => _proofNodes?.Dispose();
     }
 }

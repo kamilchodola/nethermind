@@ -1240,12 +1240,15 @@ public class SnapRangeProofBoundaryTests
     private sealed class TrieNodeTree<TEntry>(PatriciaTree tree, TestSnapUpperBoundAdapter adapter, IPersistence.IPersistenceReader reader, IPersistence.IWriteBatch writeBatch, Hash256? address)
         : ISnapTree<TEntry> where TEntry : ISnapEntry
     {
-        private List<(TrieNode, TreePath)>? _proofNodes;
+        private ArrayPoolList<(TrieNode, TreePath)>? _proofNodes;
 
         public Hash256 RootHash => tree.RootHash;
 
-        public void SetRootFromProof(IByteArrayList proofs, IReadOnlyList<SnapProofNode> nodes) =>
+        public void SetRootFromProof(IByteArrayList proofs, IReadOnlyList<SnapProofNode> nodes)
+        {
+            _proofNodes?.Dispose();
             _proofNodes = PatriciaSnapProof.SetRoot(tree, proofs, nodes);
+        }
 
         public bool IsPersisted(in TreePath path, in ValueHash256 keccak)
         {
@@ -1270,6 +1273,7 @@ public class SnapRangeProofBoundaryTests
 
         public void Dispose()
         {
+            _proofNodes?.Dispose();
             writeBatch.Dispose();
             reader.Dispose();
         }
